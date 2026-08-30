@@ -1,145 +1,310 @@
-# Email Humanizer - LangChain Single Agent Project
+## Brand Name & Tagline Agent
 
-A beginner-friendly project that teaches you how to build a **single agent** using **LangChain + OpenAI**. The agent takes a brief email idea and generates a natural, human-sounding email.
+A LangChain-based AI branding assistant that takes a single business or product idea and creates a complete initial branding package.
 
-## What You'll Learn
+The user does not need to provide separate inputs for target customers or brand feel. The agent infers relevant context from the business/product description.
 
-- How LangChain works (LLMs, prompts, tools, agents)
-- How to create tools using the `@tool` decorator
-- How an agent decides which tools to call and in what order
-- How `PromptTemplate` shapes LLM output
-- How the agent's tool-calling loop works (think -> act -> observe -> repeat)
+## Use Case
+
+A user describes their new business or product idea. The agent:
+
+Generates 6–8 strong brand name options.
+
+Provides a one-line rationale for each name.
+
+Identifies the single strongest recommended name.
+
+Creates 3 tagline options for the recommended name.
+
+Creates a punchy 30-second elevator pitch.
 
 ## How It Works
 
-```
-User's email idea
-       |
-       v
-  [Agent thinks: "I need to draft an email first"]
-       |
-       v
-  [Tool: draft_email] --> creates a formal, structured email
-       |
-       v
-  [Agent thinks: "Now I should humanize this draft"]
-       |
-       v
-  [Tool: humanize_email] --> rewrites it to sound natural and warm
-       |
-       v
-  Final humanized email returned to user
-```
+User
+  |
+  | Business/Product Idea
+  |
+  v
+generate_name_options
+  |
+  |-- 6–8 Brand Names
+  |-- One-line Rationales
+  |-- Recommended Name
+  |
+  v
+create_tagline_and_pitch
+  |
+  |-- 3 Taglines
+  |-- 30-second Elevator Pitch
+  |
+  v
+Final Branding Output
 
-## Prerequisites
+## Agent Architecture
 
-- Python 3.10 or higher
-- An OpenAI API key ([get one here](https://platform.openai.com/api-keys))
+                    +-------+
+                    | START |
+                    +---+---+
+                        |
+                        v
+              +---------+---------+
+              | User Business /   |
+              | Product Idea      |
+              +---------+---------+
+                        |
+                        v
+              +---------+---------+
+              | generate_name_    |
+              | options           |
+              |                   |
+              | 6–8 names         |
+              | Rationales        |
+              | Recommended name  |
+              +---------+---------+
+                        |
+                        v
+              +---------+---------+
+              | create_tagline_   |
+              | and_pitch         |
+              |                   |
+              | 3 Taglines        |
+              | Elevator Pitch    |
+              +---------+---------+
+                        |
+                        v
+                    +---+---+
+                    |  END  |
+                    +-------+
 
-## Setup
+## Tools
 
-### 1. Clone the repository
+Tool 1 — generate_name_options
 
-```bash
-git clone https://github.com/NisargKadam/Langchain_sample_project.git
-cd Langchain_sample_project
-```
+Input: business_idea
 
-### 2. Create a virtual environment
+Task:
 
-```bash
-python -m venv .venv
-```
+Infer target customers from the description.
+
+Infer the desired brand positioning and feel.
+
+Generate 6–8 memorable brand names.
+
+Provide a one-line rationale for each.
+
+Mark one name as the strongest recommendation.
+
+Output: Name options, rationales, and recommended name.
+
+Tool 2 — create_tagline_and_pitch
+
+Input: recommended_name + business_description
+
+Task:
+
+Create 3 tagline options.
+
+Create a punchy 30-second elevator pitch.
+
+Keep the messaging clear, memorable, and aligned with the business idea.
+
+Output: Three taglines plus an elevator pitch.
+
+System Prompt
+
+The agent acts as a branding consultant who helps new businesses create a memorable name and a compelling story.
+
+The workflow is:
+
+Business Idea
+      |
+      v
+Generate Name Options
+      |
+      v
+Select Recommended Name
+      |
+      v
+Create Taglines & Elevator Pitch
+      |
+      v
+Final Branding Package
+
+The agent should always use both tools in order:
+
+generate_name_options
+        ↓
+create_tagline_and_pitch
+
+The agent should not ask the user for additional information.
+
+Example
+
+User Input
+
+I want to build an AI-powered platform that helps small businesses
+automate their social media marketing and create content easily.
+
+Expected Output
+
+BRAND NAME OPTIONS
+
+1. BrandPilot
+   Helps businesses navigate and automate their social media journey.
+
+2. SocialFlow
+   Represents a simple and streamlined social media workflow.
+
+3. ContentAI
+   Clearly communicates AI-powered content creation.
+
+...
+
+RECOMMENDED: BrandPilot
+
+TAGLINE OPTIONS
+
+1. Your Social Media, On Autopilot.
+2. Navigate Your Brand to Growth.
+3. Smarter Social. Better Business.
+
+ELEVATOR PITCH
+
+BrandPilot helps small businesses take the complexity out of social
+media marketing by using AI to create, organize, and automate their
+content. Instead of spending hours planning posts and managing
+campaigns, business owners can use BrandPilot to build a consistent
+online presence and focus on growing their business.
+
+LangChain Concepts Used
+
+Concept
+
+Usage
+
+ChatOpenAI
+
+Provides the LLM used for branding generation
+
+PromptTemplate
+
+Structures prompts sent to the LLM
+
+@tool
+
+Exposes branding functions as agent tools
+
+create_agent
+
+Creates the LangChain agent
+
+HumanMessage
+
+Sends the user's business idea to the agent
+
+Tool Calling
+
+Agent selects and executes the required tools
+
+Sequential Workflow
+
+Tool 1 output feeds into Tool 2
+
+Tech Stack
+
+Component
+
+Purpose
+
+LangChain
+
+Agent and tool orchestration
+
+OpenAI
+
+LLM for brand generation
+
+gpt-4.1-mini
+
+Fast and cost-effective model
+
+Pydantic
+
+Type validation where applicable
+
+python-dotenv
+
+Loads OPENAI_API_KEY from .env
+
+File Structure
+
+Brand Name and Tagline Agent/
+|
+|-- brand_name_tagline_agent.py    Main LangChain agent
+|-- README.md                       Project documentation
+|-- requirements.txt                Python dependencies
+|-- .env                            API key (not committed)
+|-- .env.example                    Environment variable template
+|-- .gitignore                      Git ignore configuration
+
+Setup
+
+1. Create a virtual environment
+
+Windows PowerShell:
+
+python -m venv venv
 
 Activate it:
 
-- **Windows (PowerShell):**
-  ```powershell
-  .venv\Scripts\Activate
-  ```
-- **macOS / Linux:**
-  ```bash
-  source .venv/bin/activate
-  ```
+.\venv\Scripts\Activate
 
-### 3. Install dependencies
+2. Install dependencies
 
-```bash
 pip install -r requirements.txt
-```
 
-### 4. Set up your API key
+3. Configure API key
 
-Copy the example env file and add your real key:
+Copy .env.example to .env and add:
 
-```bash
-cp .env.example .env
-```
+OPENAI_API_KEY=your_openai_api_key_here
 
-Open `.env` and replace the placeholder with your actual OpenAI API key:
+Do not commit .env to Git.
 
-```
-OPENAI_API_KEY=sk-your-actual-key-here
-```
+4. Run the agent
 
-## Run
+python brand_name_tagline_agent.py
 
-```bash
-python email_humanizer_agent.py
-```
+Interactive Mode
 
-You'll see an interactive prompt:
+============================================================
+  BRAND NAME & TAGLINE AGENT
+  Powered by LangChain + OpenAI
+============================================================
 
-```
-EMAIL HUMANIZER AGENT (LangChain + OpenAI)
-Describe the email you want to write. Type 'quit' to exit.
+Describe your business or product idea.
+The agent will generate brand names, taglines,
+and an elevator pitch.
+Type 'quit' to exit.
 
-Your email idea:
-```
+Your business/product idea: >
 
-Type your email idea (e.g., `thank my team for finishing the project on time`) and the agent will generate a humanized email. You'll also see a log line for each tool the agent calls.
+The user only provides the business/product idea. The agent handles the rest.
 
-## Example
+Key Design Principle
 
-**Input:**
-```
-thank my team for finishing the project on time
-```
+The application uses a single-input experience:
 
-**Output:**
-```
-Subject: Huge Thanks for Your Amazing Work on the Project!
+ONE USER INPUT
+      ↓
+Business/Product Description
+      ↓
+Agent infers context
+      ↓
+Name Generation
+      ↓
+Recommended Name
+      ↓
+Taglines + Elevator Pitch
 
-Hey Team,
-
-I hope you're all doing well! I just wanted to take a minute to say a big
-thank you for all the hard work you put into getting the project done on time.
-Your dedication and teamwork really made a difference, and I can't tell you
-how much I appreciate it.
-
-Each of you brought something special to the table, and I'm so proud to be
-part of such a talented group. Let's keep this momentum going and continue
-to achieve great things together!
-
-Thanks again for everything!
-
-Best,
-[Your Name]
-```
-
-## Project Structure
-
-```
-.
-├── email_humanizer_agent.py   # Main agent code
-├── requirements.txt           # Python dependencies
-├── .env.example               # API key template
-├── .gitignore                 # Keeps secrets and venv out of git
-└── README.md                  # This file
-```
-
-## Tech Stack
-
-- [LangChain](https://python.langchain.com/) - Framework for building LLM applications
-- [OpenAI GPT-4.1-mini](https://platform.openai.com/) - The LLM powering the agent
-- [python-dotenv](https://pypi.org/project/python-dotenv/) - Environment variable management
+This keeps the user experience simple while allowing the agent to perform the complete branding workflow.
